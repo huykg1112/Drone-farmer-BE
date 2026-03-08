@@ -22,6 +22,7 @@ import { TrackingModule } from './modules/tracking/tracking.module';
 import { ChatModule } from './modules/chat/chat.module';
 import { NotificationModule } from './modules/notification/notification.module';
 import { PaymentModule } from './modules/payment/payment.module';
+import { DroneFleetModule } from './modules/drone-fleet/drone-fleet.module';
 
 @Module({
   imports: [
@@ -93,6 +94,7 @@ import { PaymentModule } from './modules/payment/payment.module';
     ChatModule,
     NotificationModule,
     PaymentModule,
+    DroneFleetModule,
   ],
   controllers: [AppController],
   providers: [AppService],

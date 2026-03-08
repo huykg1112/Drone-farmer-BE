@@ -3,6 +3,7 @@ import {
 } from 'typeorm';
 import { DroneTeam } from './drone-team.entity';
 import { User } from '../../auth/entities/user.entity';
+import { TeamRole } from './team-role.entity';
 
 @Entity('drone_team_members')
 export class DroneTeamMember {
@@ -23,8 +24,12 @@ export class DroneTeamMember {
   @JoinColumn({ name: 'user_id' })
   user: User;
 
-  @Column({ name: 'role_id', nullable: true })
+  @Column({ name: 'role_id', type: 'uuid', nullable: true })
   roleId: string;
+
+  @ManyToOne(() => TeamRole, { nullable: true })
+  @JoinColumn({ name: 'role_id' })
+  role: TeamRole;
 
   @Column({ name: 'is_leader', default: false })
   isLeader: boolean;

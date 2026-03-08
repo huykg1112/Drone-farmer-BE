@@ -1,6 +1,7 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { OnEvent } from '@nestjs/event-emitter';
 import { UserProfile } from './entities/user-profile.entity';
 import { UserDevice } from './entities/user-device.entity';
 
@@ -12,9 +13,20 @@ export class UserService {
   ) {}
 
   async getProfile(userId: string): Promise<UserProfile> {
-    const profile = await this.profileRepo.findOne({ where: { userId } });
-    if (!profile) throw new NotFoundException('Không tìm thấy profile');
+    let profile = await this.profileRepo.findOne({ where: { userId } });
+    if (!profile) {
+      // Lazy-create empty profile on first access
+      profile = await this.profileRepo.save({ userId });
+    }
     return profile;
+  }
+
+  @OnEvent('auth.user.registered')
+  async onUserRegistered(event: { userId: string }): Promise<void> {
+    const exists = await this.profileRepo.findOne({ where: { userId: event.userId } });
+    if (!exists) {
+      await this.profileRepo.save({ userId: event.userId });
+    }
   }
 
   async upsertProfile(userId: string, data: Partial<UserProfile>): Promise<UserProfile> {
